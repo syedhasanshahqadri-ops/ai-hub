@@ -1,36 +1,25 @@
-# AI HUB — by Syed Hasan Shah
+# AI HUB
 
-A responsive, dark-themed AI chat **front-end prototype** using the chosen colors:
-- Aqua Foam / deep navy background: `#0B132B`
-- Cyber Teal / soft mint accent: `#B8FFF1`
+Static web app (GitHub Pages) plus a Cloudflare Worker in `worker/`. Claude handles text, files and web search; Workers AI (FLUX) makes images.
 
-## What's included
-- Responsive layout for laptop, tablet, and mobile
-- ChatGPT-inspired chat interface
-- Local chat history saved in the current browser with `localStorage`
-- New chat, clear history, language preference selector
-- Dark and light themes with preference saved in the browser
-- PWA manifest, SVG icon, and service worker for install/offline shell
-- Creator attribution response in demo mode
+## Deploy the backend
+1. Create an API key at https://console.anthropic.com (usage is billed).
+2. `cd worker`
+3. `npx wrangler login`
+4. `npx wrangler secret put ANTHROPIC_API_KEY`
+5. `npx wrangler deploy`
 
-## Important limitation
-This package is currently a **front-end demo**, not a fully connected AI assistant. Messages are saved locally and demo replies are returned. Real AI answers, real image generation, web research, accounts, and cloud-synced chat history require a backend and connected AI services. Do not put private API keys in `app.js` or any browser-side file.
+Then put the Worker URL in `config.js` (or Settings > Backend) and push the site to GitHub Pages.
 
-## Run locally
-1. Extract the ZIP.
-2. Open a terminal in this folder.
-3. If Python is installed, run:
-   ```bash
-   python -m http.server 8000
-   ```
-4. Open `http://localhost:8000`.
+## Settings (`worker/wrangler.toml`)
+`ALLOWED_ORIGINS` (comma separated, no trailing slash or path), `CLAUDE_MODEL`, `TITLE_MODEL`, `ENABLE_SEARCH`, `MAX_TOKENS`, optional `IMAGE_MODEL`. Web search must be enabled for your API account and is billed per search.
 
-Opening `index.html` directly works for the basic interface, but PWA/service-worker features require localhost or HTTPS.
+## Local run
+Copy `worker/.dev.vars.example` to `worker/.dev.vars`, add your key, run `npx wrangler dev`, serve the site with `python3 -m http.server 8000`, and set the backend to `http://localhost:8787`.
 
-## Deploy free (static demo)
-You can deploy this folder to a static host such as Cloudflare Pages or Vercel. Free tiers have limits and terms may change.
+## Security
+The key stays in a Worker secret. The origin check and rate limit reduce abuse but are not authentication (non-browser clients can fake the origin), so set a spend limit in the Anthropic console.
 
-## Next development milestone
-Add a server-side endpoint such as `/api/chat` and connect it to an AI model with an available free tier. Verify the provider's current quota, supported languages, model capabilities, and terms before choosing it. Keep credentials as server-side secrets. Add rate limiting and server-side usage caps so the project does not accidentally incur costs.
-
-For production, add authentication and a database before promising cross-device saved chats. The browser-local history in this prototype is only saved on that same browser/device.
+## Testing
+Automated: `cd worker && node test.mjs` (mocked Claude API).
+Manual, after deploying: health shows Connected; stream, stop, regenerate and edit a reply; attach PDF, DOCX, XLSX, PPTX, CSV and an image, then ask a follow-up; generate an image; search for today's news; switch themes and languages; repeat on a phone, Chrome, Firefox, Edge and Safari.

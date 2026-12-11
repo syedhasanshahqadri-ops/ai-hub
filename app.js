@@ -116,7 +116,7 @@
     $("#metaTheme").content = t === "dark" ? "#080E1F" : "#F4F7FC";
     $("#themeToggle use").setAttribute("href", t === "dark" ? "#i-sun" : "#i-moon");
     app.classList.toggle("collapsed", !!settings.collapsed && !isMobile());
-    langSel.value = settings.language;
+    if (langSel) langSel.value = settings.language;
     ORB.setMotion(settings.motion); ORB.refreshColor();
     I18N.apply(settings.language);
     renderChips();
@@ -124,6 +124,7 @@
   }
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (settings.theme === "system") applySettings(); });
   const toggleTheme = () => patch({ theme: resolvedTheme() === "dark" ? "light" : "dark" });
+  settings.apiBase = CFG.apiBase || settings.apiBase; settings.language = "auto";
   const api = (path) => String(settings.apiBase || "").replace(/\/+$/, "") + path;
 
   /* ---------- chat data ---------- */
@@ -180,6 +181,13 @@
     if (now) run(); else saveTimer = setTimeout(run, 250);
   }
   window.addEventListener("pagehide", () => persist(true));
+  window.AIHubData = {
+    busy: () => busy,
+    get: () => chats.filter((c) => c.messages.length).map(serialize),
+    set(list) { if (busy) return false; chats = normalizeChats(list); persist(true); if (!activeChat()) { activeId = null; newChat(); } renderHistory(); renderChat(); return true; },
+    getSettings: () => ({ theme: settings.theme, accent: settings.accent, size: settings.size, name: settings.name || "", about: settings.about || "" }),
+    setSettings: (s) => patch(s)
+  };
 
   const activeChat = () => chats.find((c) => c.id === activeId);
   const titleOf = (c) => c.title || (c.messages.find((m) => m.role === "user") || {}).text?.replace(/\s+/g, " ").slice(0, 48) || "New chat";
@@ -526,7 +534,7 @@
     return m;
   }
   const DEFAULT_ATT_PROMPT = "Please analyse the attached file(s) and tell me what is in them.";
-  const IMG_INTENT = /^\s*(?:please\s+)?(?:can you\s+|could you\s+)?(?:draw|generate|create|make|paint|design|imagine|render)\s+(?:me\s+)?(?:an?\s+|the\s+)?(?:\w+\s+){0,3}?(?:image|picture|photo|illustration|artwork|painting|wallpaper|poster|portrait|logo)\b|^\s*(?:mujhe\s+)?(?:\w+\s+){0,4}(?:ki\s+)?(?:tasveer|image|picture|photo)\s+(?:bana|banao|banayein|bana do|generate)/i;
+  const IMG_INTENT = /^(?!.*\b(?:how|kaise|explain|website|app)\b)(?:.*\b(?:draw|generate|create|make|design|render|bana\w*|bna\w*)\b.*\b(?:image|picture|photo|pic|tasveer|tasweer|logo|poster|wallpaper|illustration)\b|.*\b(?:image|picture|photo|pic|tasveer|tasweer|logo|poster|wallpaper)\b.*\b(?:bana\w*|bna\w*|generate)\b|(?=.*(?:تصویر|तस्वीर|फोटो))(?=.*(?:بنا|बना)))/i;
   const NOT_IMG = /\b(python|javascript|code|function|api|model|classif|dataset|css|html|react|sql|script|class|algorithm|training|opencv|pillow|canvas)\b/i;
   const meta = (a) => cleanAtt(a);
   async function send(text, atts) {
@@ -794,7 +802,7 @@
   $("#themeToggle").addEventListener("click", toggleTheme);
   $("#openPalette").addEventListener("click", openPalette);
   $("#openSettings").addEventListener("click", openSettings);
-  langSel.addEventListener("change", () => { patch({ language: langSel.value }); toast("Reply language: " + (LANGS.find((l) => l[0] === langSel.value) || [])[1]); });
+  langSel?.addEventListener("change", () => { patch({ language: langSel.value }); toast("Reply language: " + (LANGS.find((l) => l[0] === langSel.value) || [])[1]); });
 
   /* ---------- connection ---------- */
   function setConn(state, text) { $("#connDot").className = "dot " + state; $("#connText").textContent = text; $("#connPill").title = text; }
@@ -900,7 +908,6 @@
     ];
     Object.keys(ACCENTS).forEach((k) => list.push({ g: "Appearance", ic: "sparkles", label: "Accent: " + ACCENT_NAMES[k], run: () => patch({ accent: k }) }));
     MODES.forEach((m) => list.push({ g: "Mode", ic: m.icon, label: "Mode: " + m.name, run: () => setMode(m.id) }));
-    LANGS.forEach((l) => list.push({ g: "Language", ic: "globe", label: "Language: " + l[1], run: () => patch({ language: l[0] }) }));
     list.push({ g: "App", ic: "sliders", label: "Open settings", run: openSettings }, { g: "App", ic: "download", label: "Export all chats", run: exportAll });
     if (installPrompt) list.push({ g: "App", ic: "download", label: "Install app", run: install });
     return list;

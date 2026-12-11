@@ -42,12 +42,13 @@
   }
 
   var PREVIEWABLE = { html: 1, htm: 1, svg: 1 };
-  function codeBlock(code, lang) {
+  function codeBlock(code, lang, file) {
     var l = (lang || "").toLowerCase();
     var looksHtml = !l && /^\s*(<!doctype html|<html[\s>])/i.test(code);
     var pv = PREVIEWABLE[l] || looksHtml;
-    return '<div class="codeblock"><div class="code-head"><span>' + esc(l || "code") + '</span><span class="code-btns">' +
+    return '<div class="codeblock' + (file ? ' asfile" data-name="' + esc(file) : '') + '"><div class="code-head"><span>' + esc(file || l || "code") + '</span><span class="code-btns">' +
       (pv ? '<button type="button" class="code-btn run" data-preview-code>Preview</button>' : "") +
+      (file ? '<button type="button" class="code-btn" data-zip>ZIP (all files)</button>' : '') +
       '<button type="button" class="code-btn" data-dl-code data-lang="' + esc(l) + '">Download</button>' +
       '<button type="button" class="code-btn" data-copy-code>Copy</button></span></div><pre><code>' +
       highlight(code, l) + "</code></pre></div>";
@@ -81,11 +82,11 @@
     var out = [], i = 0, m;
     while (i < lines.length) {
       var line = lines[i];
-      if ((m = line.match(/^\s*```\s*([\w+#.-]*)\s*$/))) {
+      if ((m = line.match(/^\s*```\s*([\w+#.-]*)(?:[ \t]+([\w.\/-]+\.\w+))?\s*$/))) {
         var buf = []; i++;
         while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) buf.push(lines[i++]);
         i++;
-        out.push(codeBlock(buf.join("\n"), m[1]));
+        out.push(codeBlock(buf.join("\n"), m[1], m[2]));
         continue;
       }
       if (/^\s*$/.test(line)) { i++; continue; }

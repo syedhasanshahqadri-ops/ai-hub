@@ -112,16 +112,7 @@
       <button class="icon-btn" id="openSidebar" aria-label="Open sidebar" title="Sidebar"><svg class="i"><use href="#i-panel"/></svg></button>
       <h2 class="chat-title-bar" id="chatTitle">New chat</h2>
       <div class="spacer"></div>
-      <label class="lang" title="Reply language">
-        <svg class="i"><use href="#i-globe"/></svg>
-        <select id="languageSelect" aria-label="Reply language">
-          <option value="auto">Auto</option>
-          <option value="en">English</option>
-          <option value="ur">اردو · Urdu</option>
-          <option value="roman">Roman Urdu</option>
-          <option value="hi">हिन्दी · Hindi</option>
-        </select>
-      </label>
+      
       <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme"><svg class="i"><use href="#i-sun"/></svg></button>
       <button class="icon-btn hide-sm" id="openPalette" type="button" aria-label="Open command palette" title="Command palette (Ctrl K)"><svg class="i"><use href="#i-command"/></svg></button>
     </header>
@@ -217,9 +208,10 @@
           <textarea id="setAbout" class="area" rows="4" maxlength="1200" placeholder="e.g. I'm a web developer in Karachi. Keep answers short and show code first."></textarea></div>
       </section>
       <section>
+        <div class="row col"><div class="lbl"><b>Account</b><small>Sync chats across devices</small></div><button class="btn" type="button" id="accountBtn">Open account</button></div>
         <h3>Backend</h3>
-        <div class="row col"><div class="lbl"><b>API address</b><small>The Cloudflare Worker that answers your chats</small></div>
-          <div class="inline"><input id="setApi" type="url" placeholder="https://your-worker.workers.dev" spellcheck="false"><button class="btn" type="button" id="testApi">Test</button></div>
+        <div class="row col"><div class="lbl"><b>Connection</b><small>Check that AI HUB is working</small></div>
+          <div class="inline"><input id="setApi" type="hidden"><button class="btn" type="button" id="testApi">Test</button></div>
           <small class="status" id="apiStatus" role="status"></small></div>
       </section>
       <section>
@@ -266,5 +258,6 @@
 <script src="orb.js"></script>
 <script src="files.js"></script>
 <script src="app.js"></script>
+<script src="features.js"></script>
 </body>
 </html>

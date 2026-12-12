@@ -141,8 +141,8 @@ html[data-motion=on] .msg.fresh{animation:pop .28s var(--ease) both}
 @keyframes spin{to{transform:rotate(360deg)}}
 .body{min-width:0;max-width:calc(100% - 46px)}
 .msg.user .body{max-width:min(85%,640px)}
-.bubble{background:var(--user-bg);border:1px solid var(--line);padding:10px 15px;border-radius:18px 6px 18px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
-.md{overflow-wrap:anywhere}
+.bubble{background:var(--user-bg);border:1px solid var(--line);padding:10px 15px;border-radius:18px 6px 18px 18px;white-space:pre-wrap;overflow-wrap:break-word}
+.md{overflow-wrap:break-word}
 .md>:first-child{margin-top:0}.md>:last-child{margin-bottom:0}
 .md p{margin:.6em 0}
 .md h2,.md h3,.md h4,.md h5{font-family:var(--font-display);margin:1.2em 0 .4em;line-height:1.25;letter-spacing:-.01em}
@@ -370,3 +370,9 @@ dialog.acct small{display:block;margin-top:10px;color:var(--muted)}
 
 .creator{display:flex;align-items:center;justify-content:center;gap:8px}
 .creator svg.shs{width:22px;height:22px;flex:none;fill:none;stroke:none}
+
+.md table{min-width:max(100%,34em)}
+.md th,.md td{overflow-wrap:normal;word-break:normal;min-width:6.5em;vertical-align:top;unicode-bidi:plaintext}
+.md p,.md li{unicode-bidi:plaintext}
+.math{direction:ltr;unicode-bidi:isolate;font-size:1.04em}
+.math.block{display:block;text-align:center;margin:.7em 0;overflow-x:auto;overflow-y:hidden}

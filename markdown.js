@@ -32,12 +32,20 @@
   function inline(src) {
     var codes = [];
     var s = src.replace(/`([^`\n]+)`/g, function (m, c) { codes.push(c); return "\u0000" + (codes.length - 1) + "\u0000"; });
+    var maths = [];
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g, function (x, a, b, c, d) {
+      var tex = a || b || c || d;
+      if (d !== undefined && !/[\\^_{}=+*\/<>-]|^[A-Za-z]$|^\d+$/.test(tex)) return x;
+      maths.push({ tex: tex.trim(), block: a !== undefined || b !== undefined });
+      return "\u0001" + (maths.length - 1) + "\u0001";
+    });
     s = esc(s);
     s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
          .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
          .replace(/~~([^~\n]+)~~/g, "<del>$1</del>")
          .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, function (m, t, u) { return '<a' + (/^[\u00B9\u00B2\u00B3\u2070-\u2079]+$/.test(t) ? ' class="cite"' : '') + ' href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>'; })
          .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    s = s.replace(/\u0001(\d+)\u0001/g, function (x, i) { var q = maths[+i]; return '<span class="math' + (q.block ? " block" : "") + '" data-tex="' + esc(q.tex) + '">' + esc(q.tex) + "</span>"; });
     return s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return "<code>" + esc(codes[+i]) + "</code>"; });
   }
 
@@ -125,5 +133,26 @@
     return out.join("");
   }
 
-  window.AIHubMD = { render: render, esc: esc };
+  var KX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.";
+  function loadKatex(cb) {
+    if (window.katex) return cb();
+    if (loadKatex.q) return loadKatex.q.push(cb);
+    loadKatex.q = [cb];
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = KX + "css"; document.head.appendChild(l);
+    var s = document.createElement("script"); s.src = KX + "js";
+    s.onload = function () { loadKatex.q.forEach(function (f) { f(); }); };
+    s.onerror = function () { loadKatex.q = null; };
+    document.head.appendChild(s);
+  }
+  function math(root) {
+    var n = root.querySelectorAll(".math:not([data-k])");
+    if (!n.length) return;
+    loadKatex(function () {
+      n.forEach(function (e) {
+        e.setAttribute("data-k", "1");
+        try { e.innerHTML = window.katex.renderToString(e.getAttribute("data-tex"), { displayMode: e.classList.contains("block"), throwOnError: false, trust: false }); } catch (_) {}
+      });
+    });
+  }
+  window.AIHubMD = { render: render, esc: esc, math: math };
 })();

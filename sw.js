@@ -1,5 +1,5 @@
 /* AI HUB service worker — offline shell, never caches API calls. */
-const CACHE = "ai-hub-v7";
+const CACHE = "ai-hub-v10";
 const SHELL = ["./", "./index.html", "./styles.css", "./config.js", "./i18n.js", "./markdown.js", "./orb.js", "./files.js", "./app.js", "./features.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 

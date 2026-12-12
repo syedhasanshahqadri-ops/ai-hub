@@ -128,6 +128,52 @@
     save(zip([...msg.querySelectorAll(".asfile")].map((b) => [b.dataset.name, b.querySelector("code").textContent])), "website.zip");
   }, true);
 
+  // Canvas image editor: applies the operations the Worker derives from the user's instruction
+  window.AIHubImageEdit = { apply(img, ops) {
+    let cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    cv.getContext("2d").drawImage(img, 0, 0);
+    let mime = "image/png", q = 0.92;
+    const num = (v, d, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(+v) && v !== "" && v != null ? +v : d));
+    const col = (v, d) => (/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(v) ? v : d);
+    const draw = (w, h, fn) => { const n = document.createElement("canvas"); n.width = Math.max(1, Math.round(w)); n.height = Math.max(1, Math.round(h)); fn(n.getContext("2d"), n); cv = n; };
+    const FILT = { grayscale: () => "grayscale(1)", sepia: () => "sepia(1)", invert: () => "invert(1)", blur: (v) => `blur(${num(v, 4, 0, 40)}px)`, brightness: (v) => `brightness(${num(v, 1.3, 0, 4)})`, contrast: (v) => `contrast(${num(v, 1.3, 0, 4)})`, saturate: (v) => `saturate(${num(v, 1.5, 0, 6)})`, hue: (v) => `hue-rotate(${num(v, 90, 0, 360)}deg)` };
+    for (const o of ops) {
+      const W = cv.width, H = cv.height, s = cv;
+      if (o.op === "resize") {
+        let w = o.scale ? W * num(o.scale, 1, 0.05, 8) : num(o.width, 0, 0, 6000), h = o.scale ? H * num(o.scale, 1, 0.05, 8) : num(o.height, 0, 0, 6000);
+        if (!w && !h) continue;
+        if (!w) w = (h * W) / H;
+        if (!h) h = (w * H) / W;
+        draw(w, h, (c) => c.drawImage(s, 0, 0, w, h));
+      } else if (o.op === "crop") {
+        const x = num(o.x, 0, 0, 0.95) * W, y = num(o.y, 0, 0, 0.95) * H, w = num(o.w, 1, 0.05, 1) * W, h = num(o.h, 1, 0.05, 1) * H;
+        draw(w, h, (c) => c.drawImage(s, x, y, w, h, 0, 0, w, h));
+      } else if (o.op === "rotate") {
+        const a = (num(o.deg, 0, -360, 360) * Math.PI) / 180, sn = Math.abs(Math.sin(a)), cs = Math.abs(Math.cos(a));
+        draw(W * cs + H * sn, W * sn + H * cs, (c, n) => { c.translate(n.width / 2, n.height / 2); c.rotate(a); c.drawImage(s, -W / 2, -H / 2); });
+      } else if (o.op === "flip") {
+        draw(W, H, (c) => { if (o.axis === "v") { c.translate(0, H); c.scale(1, -1); } else { c.translate(W, 0); c.scale(-1, 1); } c.drawImage(s, 0, 0); });
+      } else if (o.op === "filter" && FILT[o.name]) {
+        draw(W, H, (c) => { c.filter = FILT[o.name](o.value); c.drawImage(s, 0, 0); });
+      } else if (o.op === "text") {
+        draw(W, H, (c) => {
+          const z = num(o.size, 0.06, 0.01, 0.5) * H, x = num(o.x, 0.5, 0, 1) * W, y = num(o.y, 0.9, 0, 1) * H, t = String(o.text || "").slice(0, 200);
+          c.drawImage(s, 0, 0); c.font = "700 " + z + "px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+          c.lineWidth = z / 8; c.strokeStyle = "rgba(0,0,0,.65)"; c.fillStyle = col(o.color, "#ffffff"); c.strokeText(t, x, y); c.fillText(t, x, y);
+        });
+      } else if (o.op === "border") {
+        const p = num(o.px, 12, 1, 200);
+        draw(W + 2 * p, H + 2 * p, (c) => { c.fillStyle = col(o.color, "#ffffff"); c.fillRect(0, 0, W + 2 * p, H + 2 * p); c.drawImage(s, p, p); });
+      } else if (o.op === "round") {
+        const r = num(o.radius, 0.1, 0, 0.5) * Math.min(W, H);
+        draw(W, H, (c) => { c.beginPath(); c.roundRect(0, 0, W, H, r); c.clip(); c.drawImage(s, 0, 0); }); mime = "image/png";
+      } else if (o.op === "format") {
+        mime = { png: "image/png", jpeg: "image/jpeg", jpg: "image/jpeg", webp: "image/webp" }[o.type] || mime; q = num(o.quality, 0.9, 0.1, 1);
+      }
+    }
+    return cv.toDataURL(mime, q);
+  } };
+
   window.zipFiles = zip;
   $("#accountBtn")?.addEventListener("click", () => show());
   window.AIHubAccount = show;

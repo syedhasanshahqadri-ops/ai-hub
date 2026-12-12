@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="mint" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080E1F" id="metaTheme">
+  <meta name="description" content="Chat, code, write, translate and create images in English, Urdu, Roman Urdu and Hindi. Built with care by Syed Hasan Shah.">
+  <meta name="author" content="Syed Hasan Shah">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AI HUB">
+  <meta property="og:title" content="AI HUB - Your intelligent AI assistant">
+  <meta property="og:description" content="Chat, code, write, translate and create images in English, Urdu, Roman Urdu and Hindi. Built with care by Syed Hasan Shah.">
+  <meta property="og:image" content="https://syedhasanshahqadri-ops.github.io/ai-hub/og-image.png?v=1">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AI HUB, an AI workspace by Syed Hasan Shah">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI HUB - Your intelligent AI assistant">
+  <meta name="twitter:description" content="Chat, code, write, translate and create images in English, Urdu, Roman Urdu and Hindi. Built with care by Syed Hasan Shah.">
+  <meta name="twitter:image" content="https://syedhasanshahqadri-ops.github.io/ai-hub/og-image.png?v=1">
+  <title>AI HUB - Your intelligent AI assistant</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Apply saved theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem("ai-hub-settings") || "{}");
+        var legacy = localStorage.getItem("ai-hub-theme");
+        var theme = s.theme || (legacy === "light" || legacy === "dark" ? legacy : "system");
+        var dark = theme === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : theme === "dark";
+        var r = document.documentElement;
+        r.dataset.theme = dark ? "dark" : "light";
+        if (s.accent) r.dataset.accent = s.accent;
+        var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        r.dataset.motion = (s.motion === false || (s.motion === undefined && reduce)) ? "off" : "on";
+        document.getElementById("metaTheme").content = dark ? "#080E1F" : "#F4F7FC";
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+<!-- Icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="shs-mark" viewBox="0 0 64 64"><defs>
+<linearGradient id="shs-t" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--accent) 70%,#fff)"/></linearGradient>
+<linearGradient id="shs-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent) 70%,#fff)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient>
+<linearGradient id="shs-h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.3"/><stop offset=".6" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient>
+<filter id="shs-glow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+<rect x="1" y="1" width="62" height="62" rx="18" fill="#0D141C"/><rect x="1" y="1" width="62" height="62" rx="18" fill="url(#shs-h)"/>
+<rect x="5" y="5" width="54" height="54" rx="14" fill="none" style="stroke:var(--accent)" stroke-opacity=".45"/>
+<g font-family="Inter,system-ui,Arial,sans-serif" font-size="23" font-weight="800" text-anchor="middle" letter-spacing="-.5"><text x="32" y="37" filter="url(#shs-glow)" style="fill:var(--accent)" opacity=".7">SHS</text><text x="32" y="37" fill="url(#shs-t)">SHS</text></g>
+<rect x="23" y="44.5" width="18" height="3" rx="1.5" fill="url(#shs-b)"/></symbol>
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1Z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6"/></symbol>
+    <symbol id="i-checklist" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.38 3.62a2.12 2.12 0 0 1 3 3L7.37 18.63a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8Z"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Chats">
+    <div class="side-head">
+      <div class="brand">
+        <span class="logo"><svg class="i"><use href="#i-sparkles"/></svg></span>
+        <span class="brand-text"><b>AI HUB</b><small>by Syed Hasan Shah</small></span>
+      </div>
+      <button class="icon-btn only-mobile" id="closeSidebar" aria-label="Close sidebar"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+
+    <button class="btn-new" id="newChat" type="button"><svg class="i"><use href="#i-plus"/></svg><span data-i18n="newChat">New chat</span></button>
+
+    <label class="search">
+      <svg class="i"><use href="#i-search"/></svg>
+      <input id="chatSearch" type="search" placeholder="Search chats" data-i18n-ph="search" autocomplete="off" aria-label="Search chats">
+    </label>
+
+    <nav class="history" id="historyList" aria-label="Chat history"></nav>
+
+    <div class="side-foot">
+      <div class="conn" id="connPill" title="Backend status"><span class="dot" id="connDot"></span><span id="connText">Free workspace</span></div>
+      <button class="side-btn" id="installBtn" type="button" hidden><svg class="i"><use href="#i-download"/></svg>Install app</button>
+      <button class="side-btn" id="openSettings" type="button"><svg class="i"><use href="#i-sliders"/></svg>Settings</button>
+      <p class="creator"><svg class="shs" viewBox="0 0 64 64" role="img" aria-label="SHS"><use href="#shs-mark"/></svg><span>Built with care by <strong>Syed Hasan Shah</strong></span></p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <div class="aurora" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <button class="icon-btn" id="openSidebar" aria-label="Open sidebar" title="Sidebar"><svg class="i"><use href="#i-panel"/></svg></button>
+      <h2 class="chat-title-bar" id="chatTitle">New chat</h2>
+      <div class="spacer"></div>
+      
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch theme" title="Switch theme"><svg class="i"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn hide-sm" id="openPalette" type="button" aria-label="Open command palette" title="Command palette (Ctrl K)"><svg class="i"><use href="#i-command"/></svg></button>
+    </header>
+
+    <div class="dropzone" id="dropzone" hidden><div><svg class="i"><use href="#i-clip"/></svg><b>Drop to attach</b><small>Images, PDF, Word, Excel, PowerPoint, text and code</small></div></div>
+    <div class="offline" id="offlineBar" hidden>You're offline. Messages will fail until you reconnect.</div>
+
+    <section class="stage" id="stage" tabindex="-1" aria-label="Conversation">
+      <div class="stage-inner" id="stageInner">
+        <div class="welcome" id="welcome">
+          <canvas class="orb" id="orb" width="220" height="220" aria-hidden="true" title="Give it a spin"></canvas>
+          <h1 id="welcomeTitle" data-i18n="welcomeTitle">What are we working on?</h1>
+          <p class="welcome-copy" id="welcomeSub" data-i18n="welcomeSub">Ask anything in English, Urdu, Roman Urdu or Hindi.</p>
+          <div class="cards" id="cards">
+            <button class="card" type="button" data-prompt="Explain a difficult topic in simple words, with one everyday example.">
+              <span class="card-ico"><svg class="i"><use href="#i-cap"/></svg></span>
+              <span class="card-text"><strong data-i18n="cLearn">Learn something</strong><small data-i18n="cLearnSub">Explain any topic simply</small></span>
+            </button>
+            <button class="card" type="button" data-prompt="Create 5 practice MCQs with answers and short explanations about world history.">
+              <span class="card-ico"><svg class="i"><use href="#i-checklist"/></svg></span>
+              <span class="card-text"><strong data-i18n="cMcq">Practice MCQs</strong><small data-i18n="cMcqSub">Questions with answers</small></span>
+            </button>
+            <button class="card" type="button" data-prompt="Help me write or debug some code. Ask me what language and what I'm building." data-mode="coder">
+              <span class="card-ico"><svg class="i"><use href="#i-code"/></svg></span>
+              <span class="card-text"><strong data-i18n="cCode">Write or debug code</strong><small data-i18n="cCodeSub">Build or fix something</small></span>
+            </button>
+            <button class="card" type="button" data-action="image">
+              <span class="card-ico"><svg class="i"><use href="#i-image"/></svg></span>
+              <span class="card-text"><strong data-i18n="cImage">Create an image</strong><small data-i18n="cImageSub">Describe it, get a picture</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <button class="to-bottom" id="toBottom" type="button" aria-label="Scroll to latest message" hidden><svg class="i"><use href="#i-down"/></svg></button>
+
+    <footer class="composer-wrap">
+      <form class="composer" id="chatForm" autocomplete="off">
+        <div class="chips" id="chips"></div>
+        <div class="atts" id="atts" hidden></div>
+        <textarea id="promptInput" rows="1" dir="auto" placeholder="Message AI HUB" data-i18n-ph="placeholder" aria-label="Message AI HUB" enterkeyhint="send"></textarea>
+        <div class="composer-row">
+          <div class="tools">
+            <button type="button" class="tool-btn" id="toolsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Modes and tools" title="Modes and tools"><svg class="i"><use href="#i-plus"/></svg></button>
+            <button type="button" class="tool-btn" id="attachBtn" aria-label="Attach files or images" title="Attach files or images"><svg class="i"><use href="#i-clip"/></svg></button>
+            <input type="file" id="fileInput" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.xlsm,.ods,.pptx,.csv,.tsv,.txt,.md,.json,.xml,.html,.css,.js,.jsx,.ts,.tsx,.py,.java,.c,.cpp,.cs,.go,.rs,.php,.sql,.sh,.yml,.yaml,.log,.srt">
+            <button type="button" class="tool-btn" id="micBtn" aria-label="Voice input" title="Voice input"><svg class="i"><use href="#i-mic"/></svg></button>
+          </div>
+          <div class="tools">
+            <span class="hint" id="sendHint">Enter to send · Shift+Enter for a new line</span>
+            <button class="send-btn" id="sendBtn" type="submit" aria-label="Send message"><svg class="i"><use href="#i-send"/></svg></button>
+          </div>
+        </div>
+        <div class="menu" id="toolsMenu" role="menu" hidden></div>
+      </form>
+      <p class="foot-note">AI HUB can make mistakes. Check important information.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- Settings -->
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="dlg">
+    <header class="dlg-head"><h2 id="settingsTitle">Settings</h2><button class="icon-btn" type="button" data-close aria-label="Close settings"><svg class="i"><use href="#i-x"/></svg></button></header>
+    <div class="dlg-body">
+      <section>
+        <h3>Appearance</h3>
+        <div class="row"><div class="lbl"><b>Theme</b><small>Follow your device or pick one</small></div>
+          <div class="seg" data-setting="theme"><button type="button" data-v="system">System</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button></div></div>
+        <div class="row"><div class="lbl"><b>Accent color</b><small>Used for buttons, highlights and the orb</small></div>
+          <div class="swatches" id="swatches" role="group" aria-label="Accent color"></div></div>
+        <div class="row"><div class="lbl"><b>Text size</b></div>
+          <div class="seg" data-setting="size"><button type="button" data-v="sm">Small</button><button type="button" data-v="md">Default</button><button type="button" data-v="lg">Large</button></div></div>
+        <div class="row"><div class="lbl"><b>Motion and 3D orb</b><small>Animated background, orb and card tilt</small></div>
+          <label class="switch"><input type="checkbox" id="setMotion"><span></span></label></div>
+      </section>
+      <section>
+        <h3>Chat</h3>
+        <div class="row"><div class="lbl"><b>Enter sends message</b><small>Off: Ctrl+Enter sends, Enter adds a line</small></div>
+          <label class="switch"><input type="checkbox" id="setEnter"><span></span></label></div>
+        <div class="row"><div class="lbl"><b>Web search and live data</b><small>Auto looks things up when needed (news, scores, prices, weather, dates)</small></div>
+          <div class="seg" data-setting="web"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">Always</button><button type="button" data-v="off">Off</button></div></div>
+        <div class="row"><div class="lbl"><b>Stream replies</b><small>Show the answer as it is written</small></div>
+          <label class="switch"><input type="checkbox" id="setStream"><span></span></label></div>
+      </section>
+      <section>
+        <h3>Personalize</h3>
+        <div class="row col"><div class="lbl"><b>Your name</b><small>Optional. AI HUB can use it when it helps</small></div>
+          <div class="inline"><input id="setName" type="text" maxlength="60" placeholder="Syed Hasan" autocomplete="off"></div></div>
+        <div class="row col"><div class="lbl"><b>Custom instructions</b><small>Tell AI HUB how to answer: your role, preferred tone, language, format</small></div>
+          <textarea id="setAbout" class="area" rows="4" maxlength="1200" placeholder="e.g. I'm a web developer in Karachi. Keep answers short and show code first."></textarea></div>
+      </section>
+      <section>
+        <div class="row col"><div class="lbl"><b>Account</b><small>Sync chats across devices</small></div><button class="btn" type="button" id="accountBtn">Open account</button></div>
+        <h3>Backend</h3>
+        <div class="row col"><div class="lbl"><b>Connection</b><small>Check that AI HUB is working</small></div>
+          <div class="inline"><input id="setApi" type="hidden"><button class="btn" type="button" id="testApi">Test</button></div>
+          <small class="status" id="apiStatus" role="status"></small></div>
+      </section>
+      <section>
+        <h3>Your data</h3>
+        <div class="row wrap">
+          <button class="btn" type="button" id="exportAll"><svg class="i"><use href="#i-download"/></svg>Export all chats</button>
+          <button class="btn" type="button" id="importAll"><svg class="i"><use href="#i-upload"/></svg>Import chats</button>
+          <button class="btn danger" type="button" id="clearAll"><svg class="i"><use href="#i-trash"/></svg>Delete all chats</button>
+          <input type="file" id="importFile" accept="application/json" hidden>
+        </div>
+        <small class="muted">Chats are stored only in this browser. Export a backup before clearing site data.</small>
+      </section>
+      <section>
+        <h3>About</h3>
+        <div class="row"><div class="lbl"><b>AI HUB <span id="verText"></span></b><small>Built by Syed Hasan Shah</small></div>
+          <button class="btn" type="button" id="installBtn2" hidden>Install app</button></div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<!-- Command palette -->
+<dialog id="paletteDialog" class="palette" aria-label="Command palette">
+  <div class="pal">
+    <label class="pal-search"><svg class="i"><use href="#i-search"/></svg><input id="palInput" type="text" placeholder="Type a command or search chats" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="palList"></label>
+    <ul id="palList" role="listbox"></ul>
+  </div>
+</dialog>
+
+<!-- Preview (sandboxed) -->
+<dialog id="previewDialog" class="preview" aria-label="Preview">
+  <div class="dlg">
+    <header class="dlg-head"><h2 id="previewTitle">Preview</h2>
+      <div class="pv-actions"><button class="btn" type="button" id="pvSave"><svg class="i"><use href="#i-download"/></svg>Download</button><button class="icon-btn" type="button" data-close aria-label="Close preview"><svg class="i"><use href="#i-x"/></svg></button></div></header>
+    <iframe id="previewFrame" title="Preview" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="markdown.js"></script>
+<script src="orb.js"></script>
+<script src="files.js"></script>
+<script src="app.js"></script>
+<script src="features.js"></script>
+</body>
+</html>

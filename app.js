@@ -88,7 +88,7 @@
   /* ---------- elements ---------- */
   const app = $("#app"), stage = $("#stage"), messagesEl = $("#messages"), welcomeEl = $("#welcome");
   const input = $("#promptInput"), form = $("#chatForm"), sendBtn = $("#sendBtn");
-  const chipsEl = $("#chips"), menuEl = $("#toolsMenu"), toolsBtn = $("#toolsBtn"), micBtn = $("#micBtn");
+  const chipsEl = $("#chips"), menuEl = $("#toolsMenu"), toolsBtn = $("#toolsBtn") || document.createElement("button"), micBtn = $("#micBtn");
   const historyEl = $("#historyList"), searchEl = $("#chatSearch"), langSel = $("#languageSelect");
   const toBottomBtn = $("#toBottom");
   const settingsDlg = $("#settingsDialog"), palDlg = $("#paletteDialog"), palInput = $("#palInput"), palList = $("#palList");
@@ -205,7 +205,7 @@
   function paintContent(msg, el) {
     const sc = scriptOf(msg.text || "");
     el.classList.toggle("ur", sc === "ur"); el.classList.toggle("hi", sc === "hi");
-    if (msg.text) el.innerHTML = MD.render(withCites(msg.text, msg.sources));
+    if (msg.text) { el.innerHTML = MD.render(withCites(msg.text, msg.sources)); MD.math(el); }
     else el.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>' + (msg.status ? '<span class="status-line">' + MD.esc(msg.status) + "</span>" : "");
     el.classList.toggle("caret", !!msg.streaming && !!msg.text);
   }
@@ -537,10 +537,43 @@
   const IMG_INTENT = /^(?!.*\b(?:how|kaise|explain|website|app)\b)(?:.*\b(?:draw|generate|create|make|design|render|bana\w*|bna\w*)\b.*\b(?:image|picture|photo|pic|tasveer|tasweer|logo|poster|wallpaper|illustration)\b|.*\b(?:image|picture|photo|pic|tasveer|tasweer|logo|poster|wallpaper)\b.*\b(?:bana\w*|bna\w*|generate)\b|(?=.*(?:تصویر|तस्वीर|फोटो))(?=.*(?:بنا|बना)))/i;
   const NOT_IMG = /\b(python|javascript|code|function|api|model|classif|dataset|css|html|react|sql|script|class|algorithm|training|opencv|pillow|canvas)\b/i;
   const meta = (a) => cleanAtt(a);
+  const EDIT_Q = /^\s*(what|why|how|who|where|which|is|are|does|describe|explain|kya|kyun|kaise|kaun)\b/i;
+  const EDIT_INTENT = /\b(crop|resize|rotate|flip|mirror|gr[ae]yscale|black and white|b&w|sepia|invert|blur|brighten|brighter|darken|darker|contrast|saturat\w*|filter|watermark|compress|convert|border|rounded|round corners|add (?:the )?text|write on|caption|edit|chhota|chota|bara|bada|kato|kaat\w*|ghuma\w*|ulta|kala safed|rang)\b|काट|घुमा|ब्लर|फ़िल्टर|کاٹ|گھما|دھندلا|فلٹر|ایڈٹ|سائز/i;
+  async function findImage(chat, atts) {
+    const a = (atts || []).find((x) => x.kind === "image");
+    if (a) { if (a.data) return a.data; const r = a.id && await FILES.store.get(a.id); if (r && r.data) return r.data; }
+    for (const m of chat.messages.slice(-8).reverse()) {
+      if (m.type === "image" && m.state === "ready" && imgCache.get(m.id)) return imgCache.get(m.id);
+      for (const t of m.atts || []) { const r = await FILES.store.get(t.id); if (r && r.kind === "image") return r.data; }
+    }
+    return null;
+  }
+  async function editImage(chat, text, src, atts) {
+    if (busy) return;
+    addMsg(chat, { role: "user", text, atts: atts && atts.length ? atts.map(meta) : undefined });
+    const msg = addMsg(chat, { role: "assistant", type: "image", prompt: text, text: "Edited image", state: "loading" });
+    stick = true; scrollDown(true); setBusy(true); controller = new AbortController();
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("This image could not be opened.")); i.src = src; });
+      const res = await fetch(api("/imgedit"), { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify({ instruction: text, width: img.naturalWidth, height: img.naturalHeight }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error || "Image edit failed (" + res.status + ")");
+      if (!d.ops || !d.ops.length) throw new Error(d.unsupported || "I could not turn that into an edit.");
+      imgCache.set(msg.id, window.AIHubImageEdit.apply(img, d.ops)); msg.state = "ready";
+    } catch (err) {
+      msg.state = "error"; msg.errorText = err && err.name === "AbortError" ? "Editing was stopped." : friendly(err);
+    } finally {
+      controller = null; setBusy(false); replaceRow(msg); persist(); scrollDown(true);
+    }
+  }
   async function send(text, atts) {
     text = String(text || "").trim(); atts = atts || [];
     if ((!text && !atts.length) || busy) return;
     const chat = ensureChat();
+    if (text && !EDIT_Q.test(text) && EDIT_INTENT.test(text)) {
+      const src = await findImage(chat, atts);
+      if (src) return editImage(chat, text, src, atts);
+    }
     if (!atts.length && text) {
       if (imageMode) return makeImage(chat, text);
       if (IMG_INTENT.test(text) && !NOT_IMG.test(text) && text.length < 400) return makeImage(chat, text);
